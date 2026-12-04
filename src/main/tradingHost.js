@@ -152,6 +152,7 @@ class TradingHost {
   getWatchlist() { return this.watchlist; }
   getPositions() { return this.broker.positions(); }
   getOrders() { return this.broker.orders(); }
+  getTrades() { return this.broker.trades || []; }
 
   getHistory(sym) {
     const key = sym.includes(':') ? sym : `NSE:${sym}`;
@@ -170,15 +171,26 @@ class TradingHost {
     const ltp = this.broker.ltp.get(`${order.exchange}:${order.tradingsymbol}`);
     const risk = this.risk.check(order, { ltp, exit: isExit });
     if (!risk.ok) return { ok: false, reason: risk.reason, code: risk.code };
-    // Paper path (live would call Kite here)
     const res = this.broker.place(order);
     this.risk.record(order);
     if (!isExit) this.discipline.onEntry();
     return { ok: true, ...res, mode: this.mode };
   }
 
+  modifyOrder(id, patch) {
+    const res = this.broker.modify(id, patch);
+    return res;
+  }
+
   cancelOrder(id) {
     return { ok: this.broker.cancel(id) };
+  }
+
+  cancelAll() {
+    const open = this.broker.openOrders();
+    let n = 0;
+    for (const o of open) if (this.broker.cancel(o.order_id)) n++;
+    return { ok: true, cancelled: n };
   }
 
   kill(reason) {
