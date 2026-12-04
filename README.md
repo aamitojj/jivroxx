@@ -47,7 +47,9 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
   - Auto-exits at target or stop with MARKET SELL
   - Tracks net P&L per scalp
 - **Kite Connect structure**
-  - Save API key + secret in-app (stored locally)
+  - Save API key + secret in-app
+  - **CONNECT / LOGIN** opens the Kite login URL
+  - Paste **request_token** from the redirect → SET TOKEN
   - Status display
   - Mode blocks LIVE until keys exist
 - Multi-provider AI (Grok, Claude, OpenAI) — fully in-app
@@ -64,7 +66,11 @@ Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
 ### Kite Setup
 
-Order panel → KITE section → paste API key and secret → SAVE KEYS. Then switch the header dropdown to LIVE.
+1. Order panel → KITE → paste API key and secret → **SAVE KEYS**
+2. Click **CONNECT / LOGIN** (opens Kite in browser)
+3. After login, copy the `request_token` from the redirect URL
+4. Paste it → **SET TOKEN**
+5. Switch the header dropdown to **LIVE**
 
 ## Design
 
@@ -73,9 +79,9 @@ Order panel → KITE section → paste API key and secret → SAVE KEYS. Then sw
 
 ## Status
 
-- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite structure + orders blotter + SMA/RSI chart + depth live
+- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite login structure + orders blotter + SMA/RSI chart + depth live
 - PAPER remains the safe default
-- Next: full Kite OAuth login flow, real order placement, more indicators (Supertrend, MACD), auto-learning engine, auto-updates
+- Next: complete Kite token exchange (checksum + access_token), real live order placement, Supertrend/MACD, auto-updates
 
 ---
 
