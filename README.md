@@ -19,7 +19,7 @@ No browser shell. Only trading, analysis, advanced AI bot, auto-learning, and au
 ```
 jivroxx/
 ├── src/
-│   ├── main/          # Electron main + trading host + AI connector + local config
+│   ├── main/          # Electron main + trading host + AI + Kite + local config
 │   ├── renderer/      # Functional HUD UI
 │   └── shared/trading/ # Pure modules
 ├── .github/workflows/ # Windows .exe build
@@ -34,6 +34,7 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 - Trading host with PaperBroker + **RiskGuard + Discipline Lock**
 - **Kill switch** (header button — KILL / RESUME)
+- **PAPER / LIVE mode switch** (LIVE requires saved Kite keys)
 - Functional order ticket (BUY/SELL, MARKET/LIMIT) blocked by risk + discipline
 - Live positions + day P&L
 - Watchlist (click to select)
@@ -43,6 +44,10 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
   - Sets target (entry + profit) and stop (entry − profit)
   - Auto-exits at target or stop with MARKET SELL
   - Tracks net P&L per scalp
+- **Kite Connect structure**
+  - Save API key + secret in-app (stored locally)
+  - Status display
+  - Mode blocks LIVE until keys exist
 - Multi-provider AI (Grok, Claude, OpenAI) — fully in-app
   - Paste API key in the AI panel → saved locally
   - ANALYZE current symbol
@@ -53,7 +58,11 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 ### AI Setup
 
-Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY. Keys are stored in the app’s user data folder.
+Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
+
+### Kite Setup
+
+Order panel → KITE section → paste API key and secret → SAVE KEYS. Then switch the header dropdown to LIVE.
 
 ## Design
 
@@ -62,9 +71,9 @@ Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
 ## Status
 
-- Core trading + AI + Discipline + Kill switch + full Quick Scalp live (paper mode)
-- Inspired by original Jiv Trade safety model
-- Next: Kite live mode, auto-learning engine, auto-updates
+- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite structure live
+- PAPER remains the safe default
+- Next: full Kite OAuth login flow, real order placement, auto-learning engine, auto-updates
 
 ---
 
