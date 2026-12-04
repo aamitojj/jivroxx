@@ -44,6 +44,8 @@ ipcMain.handle('orders:get', () => host.getOrders());
 ipcMain.handle('chart:history', (_e, sym) => host.getHistory(sym));
 ipcMain.handle('order:place', (_e, order) => host.placeOrder(order));
 ipcMain.handle('order:cancel', (_e, id) => host.cancelOrder(id));
+ipcMain.handle('trading:kill', (_e, reason) => host.kill(reason));
+ipcMain.handle('trading:resume', () => host.resume());
 ipcMain.handle('scalp:list', () => host.getScalps());
 ipcMain.handle('scalp:add', (_e, cfg) => host.addScalp(cfg));
 
