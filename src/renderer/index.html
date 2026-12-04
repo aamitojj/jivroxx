@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JivRoxx</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hud">
+    <header class="top-bar">
+      <div class="logo">JIVROXX <span class="tag">TRADE</span></div>
+      <div class="status" id="status">PAPER · MARKET CLOSED</div>
+      <div class="clock" id="clock">--:--:--</div>
+    </header>
+
+    <main class="grid">
+      <section class="panel watchlist">
+        <h2>WATCHLIST</h2>
+        <div class="list">
+          <div class="row active">NIFTY 50 <span>0.00%</span></div>
+          <div class="row">BANKNIFTY <span>+0.12%</span></div>
+          <div class="row">RELIANCE <span>-0.34%</span></div>
+          <div class="row">INFY <span>+0.08%</span></div>
+        </div>
+      </section>
+
+      <section class="panel chart">
+        <h2>CHART</h2>
+        <div class="placeholder">Chart surface — indicators + auto-learning ready</div>
+      </section>
+
+      <section class="panel order">
+        <h2>ORDER</h2>
+        <div class="form">
+          <label>Symbol <input value="RELIANCE" /></label>
+          <label>Qty <input type="number" value="1" /></label>
+          <div class="buttons">
+            <button class="buy">BUY</button>
+            <button class="sell">SELL</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel positions">
+        <h2>POSITIONS</h2>
+        <div class="placeholder">No open positions</div>
+      </section>
+
+      <section class="panel ai">
+        <h2>AI CONNECTOR</h2>
+        <div class="placeholder">Advanced BOT · Auto-learning on charts / volume / trades</div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
