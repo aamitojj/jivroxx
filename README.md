@@ -36,6 +36,8 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 - Functional order ticket (BUY/SELL, MARKET/LIMIT)
 - Live positions + day P&L
 - Watchlist (click to select)
+- **Live canvas chart** with simulated price history
+- **Quick Scalp panel** (arm scalp with symbol, qty, profit target)
 - Status bar with mode, market, P&L, IST clock
 - GitHub Actions builds Windows installer + portable .exe
 
@@ -47,8 +49,8 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 ## Status
 
 - Core trading engine live (paper mode)
-- UI functional for orders and positions
-- Next: real charts, Quick Scalp bot, AI connector, Kite live mode, auto-learning
+- Chart and Quick Scalp controls added
+- Next: full scalp engine, AI connector, Kite live mode, auto-learning, auto-updates
 
 ---
 
