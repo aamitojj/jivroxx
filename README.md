@@ -42,6 +42,8 @@ jivroxx/
 - `src/shared/trading/indicators.js` — Technical indicators (SMA, EMA, RSI, MACD, Bollinger, VWAP, ATR, Supertrend)
 - `src/shared/trading/pulse.js` — Market Pulse (sectors, FII/DII flows, why-moving, bar replay)
 - `src/shared/trading/depth.js` — Order-book depth analytics + flow tracker
+- `src/shared/trading/fmt.js` — Price & time formatting (INR grouping, IST)
+- `src/shared/trading/exitLegs.js` — Exit legs (SL/target) mapping helpers
 
 More pure modules from the original `src/shared/trading/` will be extracted next (planner, etc.).
 
