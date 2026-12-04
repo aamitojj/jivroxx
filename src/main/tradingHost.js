@@ -3,6 +3,7 @@ const { PaperBroker } = require('../shared/trading/paperBroker');
 const { RiskGuard } = require('../shared/trading/riskGuard');
 const { Discipline } = require('../shared/trading/discipline');
 const market = require('../shared/trading/market');
+const { KiteManager } = require('./kiteManager');
 
 class TradingHost {
   constructor() {
@@ -10,6 +11,7 @@ class TradingHost {
     this.broker = new PaperBroker();
     this.risk = new RiskGuard({ maxOrderValue: 100000, maxQty: 1000, maxOrdersPerDay: 200, maxDailyLoss: 10000 });
     this.discipline = new Discipline();
+    this.kite = new KiteManager();
     this.watchlist = [
       { exchange: 'NSE', tradingsymbol: 'NIFTY 50', last_price: 24500, change_pct: 0.12 },
       { exchange: 'NSE', tradingsymbol: 'BANKNIFTY', last_price: 51200, change_pct: -0.08 },
@@ -33,6 +35,7 @@ class TradingHost {
 
   startSim() {
     setInterval(() => {
+      if (this.mode !== 'paper') return;
       for (const s of this.watchlist) {
         const key = `${s.exchange}:${s.tradingsymbol}`;
         const last = s.last_price;
@@ -117,9 +120,18 @@ class TradingHost {
     }
   }
 
+  setMode(mode) {
+    if (mode === 'live' && !this.kite.isReadyForLive()) {
+      return { ok: false, error: 'Save Kite API key and secret first' };
+    }
+    this.mode = mode === 'live' ? 'live' : 'paper';
+    return { ok: true, mode: this.mode };
+  }
+
   status() {
     const st = market.status();
     const disc = this.discipline.status();
+    const kiteSt = this.kite.status();
     return {
       mode: this.mode,
       market: st.session,
@@ -133,6 +145,7 @@ class TradingHost {
         trades: disc.trades,
         coolUntil: disc.coolUntil,
       },
+      kite: kiteSt,
     };
   }
 
@@ -146,6 +159,9 @@ class TradingHost {
   }
 
   placeOrder(order) {
+    if (this.mode === 'live' && !this.kite.isReadyForLive()) {
+      return { ok: false, reason: 'Live mode requires Kite connection' };
+    }
     const isExit = order.tag && String(order.tag).includes('-exit');
     if (!isExit) {
       const disc = this.discipline.canPlace(order);
@@ -154,10 +170,11 @@ class TradingHost {
     const ltp = this.broker.ltp.get(`${order.exchange}:${order.tradingsymbol}`);
     const risk = this.risk.check(order, { ltp, exit: isExit });
     if (!risk.ok) return { ok: false, reason: risk.reason, code: risk.code };
+    // Paper path (live would call Kite here)
     const res = this.broker.place(order);
     this.risk.record(order);
     if (!isExit) this.discipline.onEntry();
-    return { ok: true, ...res };
+    return { ok: true, ...res, mode: this.mode };
   }
 
   cancelOrder(id) {
@@ -190,6 +207,10 @@ class TradingHost {
     this.scalps.push(s);
     return s;
   }
+
+  kiteStatus() { return this.kite.status(); }
+  setKiteKeys(apiKey, apiSecret) { return this.kite.setKeys(apiKey, apiSecret); }
+  async kiteLogin() { return this.kite.login(); }
 }
 
 module.exports = { TradingHost };
