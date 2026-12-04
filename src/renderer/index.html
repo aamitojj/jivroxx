@@ -10,46 +10,50 @@
   <div class="hud">
     <header class="top-bar">
       <div class="logo">JIVROXX <span class="tag">TRADE</span></div>
-      <div class="status" id="status">PAPER · MARKET CLOSED</div>
+      <div class="status" id="status">PAPER · --</div>
+      <div class="pnl" id="pnl">P&L ₹0.00</div>
       <div class="clock" id="clock">--:--:--</div>
     </header>
 
     <main class="grid">
       <section class="panel watchlist">
         <h2>WATCHLIST</h2>
-        <div class="list">
-          <div class="row active">NIFTY 50 <span>0.00%</span></div>
-          <div class="row">BANKNIFTY <span>+0.12%</span></div>
-          <div class="row">RELIANCE <span>-0.34%</span></div>
-          <div class="row">INFY <span>+0.08%</span></div>
-        </div>
+        <div class="list" id="watchlist"></div>
       </section>
 
       <section class="panel chart">
-        <h2>CHART</h2>
-        <div class="placeholder">Chart surface — indicators + auto-learning ready</div>
+        <h2>CHART · <span id="chartSym">--</span></h2>
+        <div class="placeholder" id="chartArea">Select a symbol — indicators ready</div>
       </section>
 
       <section class="panel order">
         <h2>ORDER</h2>
         <div class="form">
-          <label>Symbol <input value="RELIANCE" /></label>
-          <label>Qty <input type="number" value="1" /></label>
+          <label>Symbol <input id="sym" value="RELIANCE" /></label>
+          <label>Qty <input id="qty" type="number" value="1" min="1" /></label>
+          <label>Type
+            <select id="otype">
+              <option value="MARKET">MARKET</option>
+              <option value="LIMIT">LIMIT</option>
+            </select>
+          </label>
+          <label>Price <input id="price" type="number" step="0.05" placeholder="Limit only" /></label>
           <div class="buttons">
-            <button class="buy">BUY</button>
-            <button class="sell">SELL</button>
+            <button class="buy" id="buyBtn">BUY</button>
+            <button class="sell" id="sellBtn">SELL</button>
           </div>
+          <div id="orderMsg" class="msg"></div>
         </div>
       </section>
 
       <section class="panel positions">
         <h2>POSITIONS</h2>
-        <div class="placeholder">No open positions</div>
+        <div id="positions" class="list"></div>
       </section>
 
       <section class="panel ai">
-        <h2>AI CONNECTOR</h2>
-        <div class="placeholder">Advanced BOT · Auto-learning on charts / volume / trades</div>
+        <h2>AI · BOT</h2>
+        <div class="placeholder">Quick Scalp · Auto-learning · Multi-provider ready</div>
       </section>
     </main>
   </div>
