@@ -19,7 +19,7 @@ No browser shell. Only trading, analysis, advanced AI bot, auto-learning, and au
 ```
 jivroxx/
 ├── src/
-│   ├── main/          # Electron main + trading host + AI connector
+│   ├── main/          # Electron main + trading host + AI connector + local config
 │   ├── renderer/      # Functional HUD UI
 │   └── shared/trading/ # Pure modules
 ├── .github/workflows/ # Windows .exe build
@@ -38,19 +38,17 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 - Watchlist (click to select)
 - Live canvas chart with simulated price history
 - Quick Scalp that places real paper entry orders
-- **Multi-provider AI connector (Grok, Claude, OpenAI)** usable during trade
+- **Multi-provider AI (Grok, Claude, OpenAI) — fully in-app**
+  - Paste API key in the AI panel → saved locally (no env vars)
   - ANALYZE current symbol
-  - SCALP SUGGEST (profit / stop)
-  - Free-form ask
+  - SCALP SUGGEST
+  - Usable during trade
 - Status bar with mode, market, P&L, IST clock
 - GitHub Actions builds Windows installer + portable .exe
 
 ### AI Setup
 
-Set environment variables before launch:
-- `XAI_API_KEY` for Grok
-- `ANTHROPIC_API_KEY` for Claude
-- `OPENAI_API_KEY` for OpenAI
+Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY. Keys are stored in the app’s user data folder.
 
 ## Design
 
@@ -60,7 +58,7 @@ Set environment variables before launch:
 ## Status
 
 - Core trading + AI live (paper mode)
-- AI usable during trade for analysis and suggestions
+- AI keys managed inside the app
 - Next: full scalp exit logic, Kite live mode, auto-learning engine, auto-updates
 
 ---
