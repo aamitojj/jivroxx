@@ -61,28 +61,58 @@ class TradingHost {
 
   tickScalps() {
     for (const s of this.scalps) {
-      if (s.state !== 'armed') continue;
       const key = `NSE:${s.symbol}`;
       const ltp = this.broker.ltp.get(key);
       if (!ltp) continue;
-      const order = {
-        exchange: 'NSE',
-        tradingsymbol: s.symbol,
-        transaction_type: 'BUY',
-        quantity: s.qty,
-        order_type: 'MARKET',
-        product: 'MIS',
-        validity: 'DAY',
-        tag: s.id,
-      };
-      const res = this.placeOrder(order);
-      if (res.ok) {
-        s.state = 'inTrade';
-        s.entryId = res.order_id;
-        s.entryPrice = res.order?.average_price || ltp;
-      } else {
-        s.state = 'blocked';
-        s.error = res.reason;
+
+      if (s.state === 'armed') {
+        const order = {
+          exchange: 'NSE',
+          tradingsymbol: s.symbol,
+          transaction_type: 'BUY',
+          quantity: s.qty,
+          order_type: 'MARKET',
+          product: 'MIS',
+          validity: 'DAY',
+          tag: s.id,
+        };
+        const res = this.placeOrder(order);
+        if (res.ok) {
+          s.state = 'inTrade';
+          s.entryId = res.order_id;
+          s.entryPrice = res.order?.average_price || ltp;
+          s.target = +(s.entryPrice + s.profit).toFixed(2);
+          s.stop = +(s.entryPrice - s.profit).toFixed(2);
+        } else {
+          s.state = 'blocked';
+          s.error = res.reason;
+        }
+        continue;
+      }
+
+      if (s.state === 'inTrade' && s.entryPrice) {
+        const hitTarget = ltp >= s.target;
+        const hitStop = ltp <= s.stop;
+        if (hitTarget || hitStop) {
+          const exitOrder = {
+            exchange: 'NSE',
+            tradingsymbol: s.symbol,
+            transaction_type: 'SELL',
+            quantity: s.qty,
+            order_type: 'MARKET',
+            product: 'MIS',
+            validity: 'DAY',
+            tag: s.id + '-exit',
+          };
+          const res = this.placeOrder(exitOrder);
+          if (res.ok) {
+            const exitPx = res.order?.average_price || ltp;
+            s.exitPrice = exitPx;
+            s.net = +((exitPx - s.entryPrice) * s.qty).toFixed(2);
+            s.state = hitTarget ? 'target' : 'stop';
+            s.closedAt = Date.now();
+          }
+        }
       }
     }
   }
@@ -116,14 +146,17 @@ class TradingHost {
   }
 
   placeOrder(order) {
-    const disc = this.discipline.canPlace(order);
-    if (!disc.ok) return { ok: false, reason: disc.reason, code: disc.code };
+    const isExit = order.tag && String(order.tag).includes('-exit');
+    if (!isExit) {
+      const disc = this.discipline.canPlace(order);
+      if (!disc.ok) return { ok: false, reason: disc.reason, code: disc.code };
+    }
     const ltp = this.broker.ltp.get(`${order.exchange}:${order.tradingsymbol}`);
-    const risk = this.risk.check(order, { ltp });
+    const risk = this.risk.check(order, { ltp, exit: isExit });
     if (!risk.ok) return { ok: false, reason: risk.reason, code: risk.code };
     const res = this.broker.place(order);
     this.risk.record(order);
-    this.discipline.onEntry();
+    if (!isExit) this.discipline.onEntry();
     return { ok: true, ...res };
   }
 
