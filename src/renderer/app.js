@@ -39,6 +39,11 @@ function drawChart(points) {
   ctx.fillText(rupee(min), 4, h - 6);
 }
 
+function setAiReply(text) {
+  const el = document.getElementById('aiReply');
+  if (el) el.textContent = text;
+}
+
 async function refresh() {
   try {
     const status = await window.jiv.status();
@@ -77,7 +82,7 @@ async function refresh() {
     const scEl = document.getElementById('scalpList');
     if (scEl) {
       scEl.innerHTML = scalps.slice(-5).reverse().map(s =>
-        `<div class="row">${s.tradingsymbol || s.symbol} ×${s.qty} ₹${s.profit}<span>${s.state}</span></div>`
+        `<div class="row">${s.symbol} ×${s.qty} ₹${s.profit}<span>${s.state}</span></div>`
       ).join('') || '<div style="color:#888;font-size:11px">No active scalps</div>';
     }
   } catch (e) { console.warn(e); }
@@ -115,6 +120,22 @@ async function armScalp() {
   refresh();
 }
 
+async function onAiAnalyze() {
+  setAiReply('Analyzing…');
+  const provider = document.getElementById('aiProvider').value;
+  await window.jiv.setAiProvider(provider);
+  const res = await window.jiv.aiAnalyze(currentSym);
+  setAiReply(res.ok ? res.text : (res.error || 'AI failed'));
+}
+
+async function onAiSuggest() {
+  setAiReply('Suggesting scalp…');
+  const provider = document.getElementById('aiProvider').value;
+  await window.jiv.setAiProvider(provider);
+  const res = await window.jiv.aiSuggestScalp(currentSym);
+  setAiReply(res.ok ? res.text : (res.error || 'AI failed'));
+}
+
 function init() {
   tickClock();
   setInterval(tickClock, 1000);
@@ -123,6 +144,8 @@ function init() {
   document.getElementById('buyBtn').onclick = () => place('BUY');
   document.getElementById('sellBtn').onclick = () => place('SELL');
   document.getElementById('armScalp').onclick = armScalp;
+  document.getElementById('aiAnalyze').onclick = onAiAnalyze;
+  document.getElementById('aiSuggest').onclick = onAiSuggest;
   if (canvas) {
     const resize = () => {
       const rect = canvas.parentElement.getBoundingClientRect();
