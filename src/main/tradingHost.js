@@ -15,13 +15,36 @@ class TradingHost {
       { exchange: 'NSE', tradingsymbol: 'INFY', last_price: 1850.2, change_pct: -0.15 },
       { exchange: 'NSE', tradingsymbol: 'TCS', last_price: 4120, change_pct: 0.22 },
     ];
+    this.history = new Map();
+    this.scalps = [];
     this.seedPrices();
+    this.startSim();
   }
 
   seedPrices() {
     for (const s of this.watchlist) {
-      this.broker.setTick(`${s.exchange}:${s.tradingsymbol}`, { last_price: s.last_price });
+      const key = `${s.exchange}:${s.tradingsymbol}`;
+      this.broker.setTick(key, { last_price: s.last_price });
+      this.history.set(key, [{ t: Date.now(), p: s.last_price }]);
     }
+  }
+
+  startSim() {
+    setInterval(() => {
+      for (const s of this.watchlist) {
+        const key = `${s.exchange}:${s.tradingsymbol}`;
+        const last = s.last_price;
+        const delta = (Math.random() - 0.5) * last * 0.0008;
+        s.last_price = +(last + delta).toFixed(2);
+        s.change_pct = +((s.last_price - (s.base || last)) / (s.base || last) * 100).toFixed(2);
+        if (!s.base) s.base = last;
+        this.broker.onTick(key, { last_price: s.last_price });
+        const h = this.history.get(key) || [];
+        h.push({ t: Date.now(), p: s.last_price });
+        if (h.length > 200) h.shift();
+        this.history.set(key, h);
+      }
+    }, 1500);
   }
 
   status() {
@@ -42,8 +65,14 @@ class TradingHost {
 
   getOrders() { return this.broker.orders(); }
 
+  getHistory(sym) {
+    const key = sym.includes(':') ? sym : `NSE:${sym}`;
+    return this.history.get(key) || [];
+  }
+
   placeOrder(order) {
-    const check = this.risk.check(order, { ltp: this.broker.ltp.get(`${order.exchange}:${order.tradingsymbol}`) });
+    const ltp = this.broker.ltp.get(`${order.exchange}:${order.tradingsymbol}`);
+    const check = this.risk.check(order, { ltp });
     if (!check.ok) return { ok: false, reason: check.reason, code: check.code };
     const res = this.broker.place(order);
     this.risk.record(order);
@@ -51,15 +80,16 @@ class TradingHost {
   }
 
   cancelOrder(id) {
-    const ok = this.broker.cancel(id);
-    return { ok };
+    return { ok: this.broker.cancel(id) };
   }
 
-  // Simulate a tick for demo
-  simulateTick(sym, price) {
-    const full = `${sym.includes(':') ? sym : 'NSE:' + sym}`;
-    const fills = this.broker.onTick(full, { last_price: price });
-    return fills;
+  getScalps() { return this.scalps; }
+
+  addScalp(cfg) {
+    const id = 'sc' + Date.now().toString(36);
+    const s = { id, ...cfg, state: 'armed', net: 0, rounds: 0, createdAt: Date.now() };
+    this.scalps.push(s);
+    return s;
   }
 }
 
