@@ -91,6 +91,23 @@ async function refresh() {
       ).join('');
     }
 
+    const orders = await window.jiv.orders();
+    const ordEl = document.getElementById('orders');
+    if (ordEl) {
+      const open = orders.filter(o => o.status === 'OPEN' || o.status === 'TRIGGER PENDING');
+      if (!open.length) ordEl.innerHTML = '<div class="placeholder">No open orders</div>';
+      else ordEl.innerHTML = open.map(o =>
+        `<div class="row">${o.tradingsymbol} ${o.transaction_type} ${o.quantity} ${o.order_type}<span><button class="cancel" data-id="${o.order_id}">X</button> ${o.status}</span></div>`
+      ).join('');
+      ordEl.querySelectorAll('.cancel').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          await window.jiv.cancelOrder(btn.dataset.id);
+          refresh();
+        };
+      });
+    }
+
     const hist = await window.jiv.history(currentSym);
     drawChart(hist);
 
@@ -115,11 +132,13 @@ async function place(side) {
   const sym = document.getElementById('sym').value.trim().toUpperCase();
   const qty = Number(document.getElementById('qty').value);
   const type = document.getElementById('otype').value;
-  const price = type === 'LIMIT' ? Number(document.getElementById('price').value) : undefined;
+  const price = ['LIMIT', 'SL'].includes(type) ? Number(document.getElementById('price').value) : undefined;
+  const trigger = ['SL', 'SL-M'].includes(type) ? Number(document.getElementById('trigger').value) : undefined;
   const msg = document.getElementById('orderMsg');
   if (!sym || !(qty > 0)) { msg.textContent = 'Enter symbol and quantity'; return; }
   const order = { exchange: 'NSE', tradingsymbol: sym, transaction_type: side, quantity: qty, order_type: type, product: 'MIS', validity: 'DAY' };
   if (price) order.price = price;
+  if (trigger) order.trigger_price = trigger;
   const res = await window.jiv.placeOrder(order);
   msg.textContent = res.ok ? `Order ${res.order_id} ${res.order?.status || 'placed'}` : (res.reason || 'Failed');
   msg.className = 'msg ' + (res.ok ? 'ok' : 'err');
@@ -192,6 +211,11 @@ async function onAiSuggest() {
   setAiReply(res.ok ? res.text : (res.error || 'AI failed'));
 }
 
+async function doCancelAll() {
+  await window.jiv.cancelAll();
+  refresh();
+}
+
 function init() {
   tickClock();
   setInterval(tickClock, 1000);
@@ -206,6 +230,7 @@ function init() {
   document.getElementById('saveKey').onclick = saveKey;
   document.getElementById('aiAnalyze').onclick = onAiAnalyze;
   document.getElementById('aiSuggest').onclick = onAiSuggest;
+  document.getElementById('cancelAll').onclick = doCancelAll;
   if (canvas) {
     const resize = () => {
       const rect = canvas.parentElement.getBoundingClientRect();
