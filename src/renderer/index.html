@@ -22,8 +22,8 @@
       </section>
 
       <section class="panel chart">
-        <h2>CHART · <span id="chartSym">--</span></h2>
-        <div class="placeholder" id="chartArea">Select a symbol — indicators ready</div>
+        <h2>CHART · <span id="chartSym">RELIANCE</span></h2>
+        <canvas id="chart" width="800" height="400"></canvas>
       </section>
 
       <section class="panel order">
@@ -52,8 +52,14 @@
       </section>
 
       <section class="panel ai">
-        <h2>AI · BOT</h2>
-        <div class="placeholder">Quick Scalp · Auto-learning · Multi-provider ready</div>
+        <h2>QUICK SCALP</h2>
+        <div class="form" style="font-size:12px">
+          <label>Symbol <input id="scSym" value="RELIANCE" /></label>
+          <label>Qty <input id="scQty" type="number" value="10" /></label>
+          <label>Profit ₹ <input id="scProfit" type="number" step="0.05" value="0.50" /></label>
+          <button id="armScalp" style="width:100%;padding:8px;background:#2a1a1a;color:#ff2a2a;border:none;font-weight:700;cursor:pointer">ARM SCALP</button>
+          <div id="scalpList" class="list" style="margin-top:8px;max-height:80px"></div>
+        </div>
       </section>
     </main>
   </div>
