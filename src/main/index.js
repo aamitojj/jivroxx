@@ -2,9 +2,11 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const { TradingHost } = require('./tradingHost');
+const { AIConnector } = require('./aiConnector');
 
 let win;
 const host = new TradingHost();
+const ai = new AIConnector();
 
 function createWindow() {
   win = new BrowserWindow({
@@ -34,6 +36,7 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
+// Trading
 ipcMain.handle('app:status', () => host.status());
 ipcMain.handle('watchlist:get', () => host.getWatchlist());
 ipcMain.handle('positions:get', () => host.getPositions());
@@ -43,3 +46,17 @@ ipcMain.handle('order:place', (_e, order) => host.placeOrder(order));
 ipcMain.handle('order:cancel', (_e, id) => host.cancelOrder(id));
 ipcMain.handle('scalp:list', () => host.getScalps());
 ipcMain.handle('scalp:add', (_e, cfg) => host.addScalp(cfg));
+
+// AI
+ipcMain.handle('ai:providers', () => ai.listProviders());
+ipcMain.handle('ai:setProvider', (_e, p) => ai.setProvider(p));
+ipcMain.handle('ai:ask', (_e, prompt, opts) => ai.ask(prompt, opts));
+ipcMain.handle('ai:analyze', (_e, sym) => {
+  const wl = host.getWatchlist().find(s => s.tradingsymbol === sym);
+  return ai.analyzeSymbol(sym, wl?.last_price || 0, wl?.change_pct || 0);
+});
+ipcMain.handle('ai:suggestScalp', (_e, sym) => {
+  const wl = host.getWatchlist().find(s => s.tradingsymbol === sym);
+  return ai.suggestScalp(sym, wl?.last_price || 0);
+});
+ipcMain.handle('ai:history', () => ai.getHistory());
