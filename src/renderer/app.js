@@ -26,6 +26,17 @@ function sma(values, n) {
   return out;
 }
 
+function rsi(values, n = 14) {
+  if (values.length <= n) return null;
+  let g = 0, l = 0;
+  for (let i = values.length - n; i < values.length; i++) {
+    const d = values[i] - values[i - 1];
+    if (d >= 0) g += d; else l -= d;
+  }
+  g /= n; l /= n;
+  return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+}
+
 function drawChart(points) {
   if (!ctx || !points || points.length < 2) return;
   const w = canvas.width, h = canvas.height;
@@ -40,7 +51,6 @@ function drawChart(points) {
     return h - ((p - min) / range) * (h - 24) - 12;
   }
 
-  // Price
   ctx.strokeStyle = '#ff2a2a';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -51,7 +61,6 @@ function drawChart(points) {
   });
   ctx.stroke();
 
-  // SMA 20
   if (prices.length >= 20) {
     const sma20 = sma(prices, 20);
     ctx.strokeStyle = '#4caf50';
@@ -73,11 +82,24 @@ function drawChart(points) {
   ctx.fillText(min.toFixed(2), 4, h - 6);
   ctx.fillStyle = '#4caf50';
   ctx.fillText('SMA20', w - 52, 14);
+
+  const r = rsi(prices);
+  const indEl = document.getElementById('indLabel');
+  if (indEl && r != null) indEl.textContent = `RSI ${r.toFixed(1)}`;
 }
 
 function setAiReply(text) {
   const el = document.getElementById('aiReply');
   if (el) el.textContent = text;
+}
+
+function fakeDepth(ltp) {
+  const bids = [], asks = [];
+  for (let i = 1; i <= 5; i++) {
+    bids.push({ p: +(ltp - i * 0.05).toFixed(2), q: Math.floor(Math.random() * 5000) + 100 });
+    asks.push({ p: +(ltp + i * 0.05).toFixed(2), q: Math.floor(Math.random() * 5000) + 100 });
+  }
+  return { bids, asks };
 }
 
 async function refresh() {
@@ -149,6 +171,22 @@ async function refresh() {
 
     const hist = await window.jiv.history(currentSym);
     drawChart(hist);
+
+    // Depth
+    const cur = wl.find(s => s.tradingsymbol === currentSym);
+    const depthEl = document.getElementById('depth');
+    const depthSymEl = document.getElementById('depthSym');
+    if (depthSymEl) depthSymEl.textContent = currentSym;
+    if (depthEl && cur) {
+      const d = fakeDepth(cur.last_price);
+      depthEl.innerHTML = d.asks.slice().reverse().map(a =>
+        `<div class="row"><span style="color:#ff2a2a">${a.p}</span><span>${a.q}</span></div>`
+      ).join('') +
+      `<div class="row" style="background:#1a1a1a;font-weight:700"><span>${cur.last_price}</span><span>LTP</span></div>` +
+      d.bids.map(b =>
+        `<div class="row"><span style="color:#4caf50">${b.p}</span><span>${b.q}</span></div>`
+      ).join('');
+    }
 
     const scalps = await window.jiv.scalps();
     const scEl = document.getElementById('scalpList');
