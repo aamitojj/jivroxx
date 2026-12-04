@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('jiv', {
+  // Trading
   status: () => ipcRenderer.invoke('app:status'),
   watchlist: () => ipcRenderer.invoke('watchlist:get'),
   positions: () => ipcRenderer.invoke('positions:get'),
@@ -11,4 +12,12 @@ contextBridge.exposeInMainWorld('jiv', {
   cancelOrder: (id) => ipcRenderer.invoke('order:cancel', id),
   scalps: () => ipcRenderer.invoke('scalp:list'),
   addScalp: (cfg) => ipcRenderer.invoke('scalp:add', cfg),
+
+  // AI
+  aiProviders: () => ipcRenderer.invoke('ai:providers'),
+  setAiProvider: (p) => ipcRenderer.invoke('ai:setProvider', p),
+  aiAsk: (prompt, opts) => ipcRenderer.invoke('ai:ask', prompt, opts),
+  aiAnalyze: (sym) => ipcRenderer.invoke('ai:analyze', sym),
+  aiSuggestScalp: (sym) => ipcRenderer.invoke('ai:suggestScalp', sym),
+  aiHistory: () => ipcRenderer.invoke('ai:history'),
 });
