@@ -21,22 +21,21 @@ jivroxx/
 ├── src/
 │   ├── main/          # Electron main process (Kite/Zerodha, AI, order engine, risk)
 │   ├── renderer/      # UI only (HUD theme, trade panels, charts)
-│   └── shared/        # Types, constants, validation
+│   └── shared/        # Types, constants, validation, pure trading logic
+│       └── trading/    # ← Core pure modules (charges, risk, paper broker, Kite helpers)
 ├── assets/           # Icons, fonts, 3D-style assets
 ├── tests/
 └── package.json
 ```
 
-### Core Modules (from original Jiv Trade)
+### Core Modules Extracted (so far)
 
-- Order engine + risk limits + kill switch
-- Quick Scalp + backup trades
-- Paper / Live modes (LIVE requires explicit confirmation)
-- Zerodha Kite Connect integration
-- AI Suggest / Assist (never invents prices or raises risk)
-- Positions, orders, blotter
-- Chart analysis + volume learning (to be expanded)
-- Auto-updater
+- `src/shared/trading/charges.js` — Zerodha charges calculator (critical for accurate P&L)
+- `src/shared/trading/kiteConnect.js` — Kite key validation & status helpers
+- `src/shared/trading/paperBroker.js` — Full paper trading engine (for testing + paper mode)
+- `src/shared/trading/discipline.js` — Discipline Lock / risk engine
+
+More pure modules from the original `src/shared/trading/` will be extracted next (orderPrep, openQueue, backups, failover, planner, indicators, market, etc.).
 
 ## Design Direction
 
@@ -47,14 +46,9 @@ jivroxx/
 
 ## Status
 
-Repository created. Next steps:
-
-1. Make this repo public (if desired) via GitHub Settings → Danger Zone → Change visibility
-2. Scaffold clean Electron + React/Vite or pure Electron structure
-3. Extract and modularize order engine, risk, and Kite client
-4. Build sorted AI connector
-5. Implement clean HUD UI
-6. Add tests and auto-update
+- Repository created (private — change to public in Settings → Danger Zone if desired)
+- Core pure trading modules started
+- Next: extract remaining shared trading modules, then build the main process order host + HUD UI
 
 ---
 
