@@ -47,6 +47,9 @@ jivroxx/
 - `src/shared/trading/riskGuard.js` — Pre-trade risk checks (kill switch, limits, rate, hours)
 - `src/shared/trading/rateGate.js` — Order rate limiter (sliding window)
 - `src/shared/trading/preopen.js` — Pre-open analyser (IEP, gaps, ranking)
+- `src/shared/trading/journal.js` — Trade journal helpers + CSV export
+- `src/shared/trading/options.js` — Option chain helpers (PCR, max pain, BS IV/greeks)
+- `src/shared/trading/sim.js` — Synthetic market feed (QA only)
 
 More pure modules from the original `src/shared/trading/` will be extracted next.
 
