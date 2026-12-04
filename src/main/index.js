@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const { TradingHost } = require('./tradingHost');
 const { AIConnector } = require('./aiConnector');
@@ -56,7 +56,12 @@ ipcMain.handle('scalp:add', (_e, cfg) => host.addScalp(cfg));
 // Kite
 ipcMain.handle('kite:status', () => host.kiteStatus());
 ipcMain.handle('kite:setKeys', (_e, apiKey, apiSecret) => host.setKiteKeys(apiKey, apiSecret));
-ipcMain.handle('kite:login', () => host.kiteLogin());
+ipcMain.handle('kite:login', async () => {
+  const res = await host.kiteLogin();
+  if (res.ok && res.url) shell.openExternal(res.url);
+  return res;
+});
+ipcMain.handle('kite:setRequestToken', (_e, token) => host.kite.setRequestToken(token));
 
 // AI
 ipcMain.handle('ai:providers', () => ai.listProviders());
