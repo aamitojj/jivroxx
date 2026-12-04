@@ -1,8 +1,10 @@
 'use strict';
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const { TradingHost } = require('./tradingHost');
 
 let win;
+const host = new TradingHost();
 
 function createWindow() {
   win = new BrowserWindow({
@@ -20,7 +22,6 @@ function createWindow() {
   });
 
   win.loadFile(path.join(__dirname, '../renderer/index.html'));
-  // win.webContents.openDevTools();
 }
 
 app.whenReady().then(createWindow);
@@ -33,9 +34,9 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-// Basic IPC for status
-ipcMain.handle('app:status', () => ({
-  version: app.getVersion(),
-  mode: 'paper',
-  market: 'closed',
-}));
+ipcMain.handle('app:status', () => host.status());
+ipcMain.handle('watchlist:get', () => host.getWatchlist());
+ipcMain.handle('positions:get', () => host.getPositions());
+ipcMain.handle('orders:get', () => host.getOrders());
+ipcMain.handle('order:place', (_e, order) => host.placeOrder(order));
+ipcMain.handle('order:cancel', (_e, id) => host.cancelOrder(id));
