@@ -64,6 +64,12 @@ async function refresh() {
       killBtn.textContent = status.killed ? 'RESUME' : 'KILL';
       killBtn.classList.toggle('active', status.killed);
     }
+    const modeSel = document.getElementById('modeSelect');
+    if (modeSel && modeSel.value !== status.mode) modeSel.value = status.mode;
+
+    const kiteSt = await window.jiv.kiteStatus();
+    const kiteEl = document.getElementById('kiteStatus');
+    if (kiteEl) kiteEl.textContent = kiteSt.text || kiteSt.state;
 
     const wl = await window.jiv.watchlist();
     const wlEl = document.getElementById('watchlist');
@@ -137,6 +143,30 @@ async function toggleKill() {
   refresh();
 }
 
+async function onModeChange() {
+  const mode = document.getElementById('modeSelect').value;
+  const res = await window.jiv.setMode(mode);
+  if (!res.ok) {
+    document.getElementById('modeSelect').value = 'paper';
+    alert(res.error || 'Cannot switch to live');
+  }
+  refresh();
+}
+
+async function saveKiteKeys() {
+  const key = document.getElementById('kiteKey').value.trim();
+  const secret = document.getElementById('kiteSecret').value.trim();
+  if (!key || !secret) { alert('Enter both API key and secret'); return; }
+  const res = await window.jiv.setKiteKeys(key, secret);
+  if (res.ok) {
+    document.getElementById('kiteKey').value = '';
+    document.getElementById('kiteSecret').value = '';
+    refresh();
+  } else {
+    alert(res.errs?.join('\n') || 'Failed');
+  }
+}
+
 async function saveKey() {
   const provider = document.getElementById('aiProvider').value;
   const key = document.getElementById('aiKey').value.trim();
@@ -171,6 +201,8 @@ function init() {
   document.getElementById('sellBtn').onclick = () => place('SELL');
   document.getElementById('armScalp').onclick = armScalp;
   document.getElementById('killBtn').onclick = toggleKill;
+  document.getElementById('modeSelect').onchange = onModeChange;
+  document.getElementById('saveKite').onclick = saveKiteKeys;
   document.getElementById('saveKey').onclick = saveKey;
   document.getElementById('aiAnalyze').onclick = onAiAnalyze;
   document.getElementById('aiSuggest').onclick = onAiSuggest;
