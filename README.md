@@ -40,8 +40,10 @@ jivroxx/
 - `src/shared/trading/backups.js` — Quick Scalp backup list planner
 - `src/shared/trading/failover.js` — Backup trades failover logic (risk-budgeted switches)
 - `src/shared/trading/indicators.js` — Technical indicators (SMA, EMA, RSI, MACD, Bollinger, VWAP, ATR, Supertrend)
+- `src/shared/trading/pulse.js` — Market Pulse (sectors, FII/DII flows, why-moving, bar replay)
+- `src/shared/trading/depth.js` — Order-book depth analytics + flow tracker
 
-More pure modules from the original `src/shared/trading/` will be extracted next (planner, pulse, depth, etc.).
+More pure modules from the original `src/shared/trading/` will be extracted next (planner, etc.).
 
 ## Design Direction
 
