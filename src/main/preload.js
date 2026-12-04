@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('jiv', {
   kiteStatus: () => ipcRenderer.invoke('kite:status'),
   setKiteKeys: (apiKey, apiSecret) => ipcRenderer.invoke('kite:setKeys', apiKey, apiSecret),
   kiteLogin: () => ipcRenderer.invoke('kite:login'),
+  setRequestToken: (token) => ipcRenderer.invoke('kite:setRequestToken', token),
 
   aiProviders: () => ipcRenderer.invoke('ai:providers'),
   setAiProvider: (p) => ipcRenderer.invoke('ai:setProvider', p),
