@@ -172,7 +172,6 @@ async function refresh() {
     const hist = await window.jiv.history(currentSym);
     drawChart(hist);
 
-    // Depth
     const cur = wl.find(s => s.tradingsymbol === currentSym);
     const depthEl = document.getElementById('depth');
     const depthSymEl = document.getElementById('depthSym');
@@ -275,6 +274,22 @@ async function saveKiteKeys() {
   }
 }
 
+async function doKiteLogin() {
+  const res = await window.jiv.kiteLogin();
+  if (!res.ok) alert(res.error || 'Failed');
+  else refresh();
+}
+
+async function doSetToken() {
+  const token = document.getElementById('reqToken').value.trim();
+  if (!token) { alert('Paste the request_token from the redirect URL'); return; }
+  const res = await window.jiv.setRequestToken(token);
+  if (res.ok) {
+    document.getElementById('reqToken').value = '';
+    refresh();
+  } else alert(res.error || 'Failed');
+}
+
 async function saveKey() {
   const provider = document.getElementById('aiProvider').value;
   const key = document.getElementById('aiKey').value.trim();
@@ -316,6 +331,8 @@ function init() {
   document.getElementById('killBtn').onclick = toggleKill;
   document.getElementById('modeSelect').onchange = onModeChange;
   document.getElementById('saveKite').onclick = saveKiteKeys;
+  document.getElementById('kiteLogin').onclick = doKiteLogin;
+  document.getElementById('setToken').onclick = doSetToken;
   document.getElementById('saveKey').onclick = saveKey;
   document.getElementById('aiAnalyze').onclick = onAiAnalyze;
   document.getElementById('aiSuggest').onclick = onAiSuggest;
