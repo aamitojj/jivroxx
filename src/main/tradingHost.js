@@ -44,7 +44,37 @@ class TradingHost {
         if (h.length > 200) h.shift();
         this.history.set(key, h);
       }
+      this.tickScalps();
     }, 1500);
+  }
+
+  tickScalps() {
+    for (const s of this.scalps) {
+      if (s.state !== 'armed') continue;
+      const key = `NSE:${s.symbol}`;
+      const ltp = this.broker.ltp.get(key);
+      if (!ltp) continue;
+      // Simple: place entry if armed
+      const order = {
+        exchange: 'NSE',
+        tradingsymbol: s.symbol,
+        transaction_type: 'BUY',
+        quantity: s.qty,
+        order_type: 'MARKET',
+        product: 'MIS',
+        validity: 'DAY',
+        tag: s.id,
+      };
+      const res = this.placeOrder(order);
+      if (res.ok) {
+        s.state = 'inTrade';
+        s.entryId = res.order_id;
+        s.entryPrice = res.order?.average_price || ltp;
+      } else {
+        s.state = 'failed';
+        s.error = res.reason;
+      }
+    }
   }
 
   status() {
@@ -60,9 +90,7 @@ class TradingHost {
   }
 
   getWatchlist() { return this.watchlist; }
-
   getPositions() { return this.broker.positions(); }
-
   getOrders() { return this.broker.orders(); }
 
   getHistory(sym) {
@@ -87,7 +115,7 @@ class TradingHost {
 
   addScalp(cfg) {
     const id = 'sc' + Date.now().toString(36);
-    const s = { id, ...cfg, state: 'armed', net: 0, rounds: 0, createdAt: Date.now() };
+    const s = { id, symbol: cfg.symbol, qty: cfg.qty || 10, profit: cfg.profit || 0.5, state: 'armed', net: 0, rounds: 0, createdAt: Date.now() };
     this.scalps.push(s);
     return s;
   }
