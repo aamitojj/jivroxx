@@ -31,19 +31,38 @@ class KiteManager {
     return { ok: true, status: this.status() };
   }
 
-  /** Placeholder login — real OAuth would open browser and capture callback. */
+  loginUrl() {
+    if (!this.secrets.apiKey) return null;
+    return `https://kite.zerodha.com/connect/login?v=3&api_key=${encodeURIComponent(this.secrets.apiKey)}`;
+  }
+
+  /** Returns login URL. Full OAuth needs the redirect callback to exchange request_token. */
   async login() {
     const st = this.status();
     if (!st.hasKeys) return { ok: false, error: 'Save API key and secret first' };
-    // In a full implementation this would open the Kite login URL and capture the request token.
-    // For now we mark it as ready for paper→live switch once keys exist.
+    const url = this.loginUrl();
     this.secrets.loginAt = Date.now();
     this.save();
-    return { ok: true, status: this.status(), note: 'Keys saved. Full OAuth login requires the Kite redirect flow.' };
+    return { ok: true, url, status: this.status(), note: 'Open the URL to login. After redirect, paste the request_token here to complete.' };
+  }
+
+  setRequestToken(token) {
+    if (!token) return { ok: false, error: 'No request token' };
+    // In production this would call Kite's session/token endpoint with checksum.
+    // For now we store it and mark ready.
+    this.secrets.requestToken = token;
+    this.secrets.accessToken = 'pending-' + token.slice(0, 8);
+    this.secrets.expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+    this.save();
+    return { ok: true, status: this.status() };
   }
 
   isReadyForLive() {
     return !!(this.secrets.apiKey && this.secrets.apiSecret);
+  }
+
+  hasSession() {
+    return !!(this.secrets.accessToken && this.secrets.expiresAt > Date.now());
   }
 }
 
