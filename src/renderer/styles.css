@@ -36,6 +36,17 @@ body {
 .pnl { font-size: 14px; font-variant-numeric: tabular-nums; }
 .pnl.pos { color: var(--green); }
 .pnl.neg { color: var(--red); }
+.kill-btn {
+  padding: 4px 12px;
+  background: #3a1a1a;
+  color: var(--red);
+  border: 1px solid var(--red);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.kill-btn.active { background: var(--red); color: #000; }
 .clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 .grid {
