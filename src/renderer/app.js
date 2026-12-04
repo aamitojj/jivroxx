@@ -48,11 +48,21 @@ async function refresh() {
   try {
     const status = await window.jiv.status();
     const statusEl = document.getElementById('status');
-    if (statusEl) statusEl.textContent = `${status.mode.toUpperCase()} · ${status.label || status.market}`;
+    if (statusEl) {
+      let s = `${status.mode.toUpperCase()} · ${status.label || status.market}`;
+      if (status.killed) s += ' · KILLED';
+      if (status.discipline?.locked) s += ' · DISCIPLINE';
+      statusEl.textContent = s;
+    }
     const pnlEl = document.getElementById('pnl');
     if (pnlEl) {
       pnlEl.textContent = `P&L ${rupee(status.pnl)}`;
       pnlEl.className = 'pnl ' + (status.pnl >= 0 ? 'pos' : 'neg');
+    }
+    const killBtn = document.getElementById('killBtn');
+    if (killBtn) {
+      killBtn.textContent = status.killed ? 'RESUME' : 'KILL';
+      killBtn.classList.toggle('active', status.killed);
     }
 
     const wl = await window.jiv.watchlist();
@@ -120,6 +130,13 @@ async function armScalp() {
   refresh();
 }
 
+async function toggleKill() {
+  const status = await window.jiv.status();
+  if (status.killed) await window.jiv.resume();
+  else await window.jiv.kill('Manual kill');
+  refresh();
+}
+
 async function saveKey() {
   const provider = document.getElementById('aiProvider').value;
   const key = document.getElementById('aiKey').value.trim();
@@ -153,6 +170,7 @@ function init() {
   document.getElementById('buyBtn').onclick = () => place('BUY');
   document.getElementById('sellBtn').onclick = () => place('SELL');
   document.getElementById('armScalp').onclick = armScalp;
+  document.getElementById('killBtn').onclick = toggleKill;
   document.getElementById('saveKey').onclick = saveKey;
   document.getElementById('aiAnalyze').onclick = onAiAnalyze;
   document.getElementById('aiSuggest').onclick = onAiSuggest;
