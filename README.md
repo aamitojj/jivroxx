@@ -14,44 +14,32 @@ No browser shell. No visa/ITR/Tor clutter. Only trading, analysis, advanced AI b
 - Auto-updates
 - Highly tested, reliable, and focused
 
-## Planned Architecture (Clean)
+## Architecture
 
 ```
 jivroxx/
 ├── src/
-│   ├── main/          # Electron main process (Kite/Zerodha, AI, order engine, risk)
-│   ├── renderer/      # UI only (HUD theme, trade panels, charts)
-│   └── shared/        # Types, constants, validation, pure trading logic
-│       └── trading/    # ← Core pure modules
-├── assets/           # Icons, fonts, 3D-style assets
+│   ├── main/          # Electron main process
+│   ├── renderer/      # HUD UI (Terminator / Transformers style)
+│   └── shared/        # Pure trading logic
+│       └── trading/    # Core modules
+├── assets/
 ├── tests/
 └── package.json
 ```
 
-### Core Modules Extracted (so far)
+### Core Modules (extracted)
 
-- `src/shared/trading/charges.js` — Zerodha charges calculator (critical for accurate P&L)
-- `src/shared/trading/kiteConnect.js` — Kite key validation & status helpers
-- `src/shared/trading/paperBroker.js` — Full paper trading engine (for testing + paper mode)
-- `src/shared/trading/discipline.js` — Discipline Lock / risk engine
-- `src/shared/trading/market.js` — Indian market calendar, sessions, AMO windows, pre-open clock
-- `src/shared/trading/orderPrep.js` — Low-latency order validation, tick/lot rounding, exit builders
-- `src/shared/trading/openQueue.js` — 09:15:00.000 open queue with retries & reconciliation (critical for scalp speed)
-- `src/shared/trading/backups.js` — Quick Scalp backup list planner
-- `src/shared/trading/failover.js` — Backup trades failover logic (risk-budgeted switches)
-- `src/shared/trading/indicators.js` — Technical indicators (SMA, EMA, RSI, MACD, Bollinger, VWAP, ATR, Supertrend)
-- `src/shared/trading/pulse.js` — Market Pulse (sectors, FII/DII flows, why-moving, bar replay)
-- `src/shared/trading/depth.js` — Order-book depth analytics + flow tracker
-- `src/shared/trading/fmt.js` — Price & time formatting (INR grouping, IST)
-- `src/shared/trading/exitLegs.js` — Exit legs (SL/target) mapping helpers
-- `src/shared/trading/riskGuard.js` — Pre-trade risk checks (kill switch, limits, rate, hours)
-- `src/shared/trading/rateGate.js` — Order rate limiter (sliding window)
-- `src/shared/trading/preopen.js` — Pre-open analyser (IEP, gaps, ranking)
-- `src/shared/trading/journal.js` — Trade journal helpers + CSV export
-- `src/shared/trading/options.js` — Option chain helpers (PCR, max pain, BS IV/greeks)
-- `src/shared/trading/sim.js` — Synthetic market feed (QA only)
+- charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue
+- backups, failover, indicators, pulse, depth, fmt, exitLegs
+- riskGuard, rateGate, preopen, journal, options, sim
 
-More pure modules from the original `src/shared/trading/` will be extracted next.
+### App Scaffold (live)
+
+- `src/main/index.js` + `preload.js` — Electron main process
+- `src/renderer/index.html` + `styles.css` + `app.js` — Terminator/Transformers HUD
+  - Angular clipped panels, red-on-black theme
+  - Watchlist, chart, order ticket, positions, AI connector panels
 
 ## Design Direction
 
@@ -62,9 +50,10 @@ More pure modules from the original `src/shared/trading/` will be extracted next
 
 ## Status
 
-- Repository created (private)
-- Core pure trading modules extracted
-- Next: remaining shared modules + main-process host + HUD UI
+- Repository private
+- Pure trading modules extracted
+- Electron + HUD UI scaffold running (`npm start`)
+- Next: wire trading engine (paper broker + risk), charts, AI connector, and auto-learning
 
 ---
 
