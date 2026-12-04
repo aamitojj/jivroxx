@@ -37,8 +37,11 @@ jivroxx/
 - `src/shared/trading/market.js` — Indian market calendar, sessions, AMO windows, pre-open clock
 - `src/shared/trading/orderPrep.js` — Low-latency order validation, tick/lot rounding, exit builders
 - `src/shared/trading/openQueue.js` — 09:15:00.000 open queue with retries & reconciliation (critical for scalp speed)
+- `src/shared/trading/backups.js` — Quick Scalp backup list planner
+- `src/shared/trading/failover.js` — Backup trades failover logic (risk-budgeted switches)
+- `src/shared/trading/indicators.js` — Technical indicators (SMA, EMA, RSI, MACD, Bollinger, VWAP, ATR, Supertrend)
 
-More pure modules from the original `src/shared/trading/` will be extracted next (backups, failover, planner, indicators, etc.).
+More pure modules from the original `src/shared/trading/` will be extracted next (planner, pulse, depth, etc.).
 
 ## Design Direction
 
@@ -49,11 +52,9 @@ More pure modules from the original `src/shared/trading/` will be extracted next
 
 ## Status
 
-- Repository created
-- Core pure trading modules extracted (charges, risk, paper broker, market, order prep, open queue)
+- Repository created (private)
+- Core pure trading modules extracted
 - Next: remaining shared modules + main-process host + HUD UI
-
-**Note on visibility:** The connected GitHub tools do not support changing a repository from private to public. To make it public, go to GitHub → aamitojj/jivroxx → Settings → Danger Zone → Change repository visibility → Public.
 
 ---
 
