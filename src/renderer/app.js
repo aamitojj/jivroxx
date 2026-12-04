@@ -1,5 +1,9 @@
 'use strict';
 
+let currentSym = 'RELIANCE';
+const canvas = document.getElementById('chart');
+const ctx = canvas ? canvas.getContext('2d') : null;
+
 function tickClock() {
   const el = document.getElementById('clock');
   if (el) el.textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
@@ -9,6 +13,30 @@ function rupee(n) {
   if (n == null || !Number.isFinite(n)) return '–';
   const s = Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (n < 0 ? '−₹' : '₹') + s;
+}
+
+function drawChart(points) {
+  if (!ctx || !points || points.length < 2) return;
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, 0, w, h);
+  const prices = points.map(p => p.p);
+  const min = Math.min(...prices), max = Math.max(...prices);
+  const range = max - min || 1;
+  ctx.strokeStyle = '#ff2a2a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  points.forEach((pt, i) => {
+    const x = (i / (points.length - 1)) * w;
+    const y = h - ((pt.p - min) / range) * (h - 20) - 10;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = '#888';
+  ctx.font = '11px system-ui';
+  ctx.fillText(rupee(max), 4, 14);
+  ctx.fillText(rupee(min), 4, h - 6);
 }
 
 async function refresh() {
@@ -26,13 +54,10 @@ async function refresh() {
     const wlEl = document.getElementById('watchlist');
     if (wlEl) {
       wlEl.innerHTML = wl.map(s =>
-        `<div class="row" data-sym="${s.tradingsymbol}">${s.tradingsymbol}<span>${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</span></div>`
+        `<div class="row" data-sym="${s.tradingsymbol}">${s.tradingsymbol}<span class="${s.change_pct >= 0 ? 'pos' : 'neg'}">${s.change_pct >= 0 ? '+' : ''}${s.change_pct.toFixed(2)}%</span></div>`
       ).join('');
       wlEl.querySelectorAll('.row').forEach(row => {
-        row.onclick = () => {
-          document.getElementById('sym').value = row.dataset.sym;
-          document.getElementById('chartSym').textContent = row.dataset.sym;
-        };
+        row.onclick = () => selectSymbol(row.dataset.sym);
       });
     }
 
@@ -44,7 +69,25 @@ async function refresh() {
         `<div class="row">${p.tradingsymbol} ${p.quantity > 0 ? 'LONG' : 'SHORT'} ${Math.abs(p.quantity)}<span class="${p.pnl >= 0 ? 'pos' : 'neg'}">${rupee(p.pnl)}</span></div>`
       ).join('');
     }
+
+    const hist = await window.jiv.history(currentSym);
+    drawChart(hist);
+
+    const scalps = await window.jiv.scalps();
+    const scEl = document.getElementById('scalpList');
+    if (scEl) {
+      scEl.innerHTML = scalps.slice(-5).reverse().map(s =>
+        `<div class="row">${s.tradingsymbol || s.symbol} ×${s.qty} ₹${s.profit}<span>${s.state}</span></div>`
+      ).join('') || '<div style="color:#888;font-size:11px">No active scalps</div>';
+    }
   } catch (e) { console.warn(e); }
+}
+
+function selectSymbol(sym) {
+  currentSym = sym;
+  document.getElementById('sym').value = sym;
+  document.getElementById('chartSym').textContent = sym;
+  document.getElementById('scSym').value = sym;
 }
 
 async function place(side) {
@@ -62,13 +105,33 @@ async function place(side) {
   setTimeout(refresh, 200);
 }
 
+async function armScalp() {
+  const cfg = {
+    symbol: document.getElementById('scSym').value.trim().toUpperCase(),
+    qty: Number(document.getElementById('scQty').value) || 10,
+    profit: Number(document.getElementById('scProfit').value) || 0.5,
+  };
+  await window.jiv.addScalp(cfg);
+  refresh();
+}
+
 function init() {
   tickClock();
   setInterval(tickClock, 1000);
-  setInterval(refresh, 2000);
+  setInterval(refresh, 1500);
   refresh();
   document.getElementById('buyBtn').onclick = () => place('BUY');
   document.getElementById('sellBtn').onclick = () => place('SELL');
+  document.getElementById('armScalp').onclick = armScalp;
+  if (canvas) {
+    const resize = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width - 24;
+      canvas.height = rect.height - 40;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+  }
 }
 
 init();
