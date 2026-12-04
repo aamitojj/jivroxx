@@ -22,7 +22,7 @@ jivroxx/
 │   ├── main/          # Electron main process (Kite/Zerodha, AI, order engine, risk)
 │   ├── renderer/      # UI only (HUD theme, trade panels, charts)
 │   └── shared/        # Types, constants, validation, pure trading logic
-│       └── trading/    # ← Core pure modules (charges, risk, paper broker, Kite helpers)
+│       └── trading/    # ← Core pure modules
 ├── assets/           # Icons, fonts, 3D-style assets
 ├── tests/
 └── package.json
@@ -34,8 +34,11 @@ jivroxx/
 - `src/shared/trading/kiteConnect.js` — Kite key validation & status helpers
 - `src/shared/trading/paperBroker.js` — Full paper trading engine (for testing + paper mode)
 - `src/shared/trading/discipline.js` — Discipline Lock / risk engine
+- `src/shared/trading/market.js` — Indian market calendar, sessions, AMO windows, pre-open clock
+- `src/shared/trading/orderPrep.js` — Low-latency order validation, tick/lot rounding, exit builders
+- `src/shared/trading/openQueue.js` — 09:15:00.000 open queue with retries & reconciliation (critical for scalp speed)
 
-More pure modules from the original `src/shared/trading/` will be extracted next (orderPrep, openQueue, backups, failover, planner, indicators, market, etc.).
+More pure modules from the original `src/shared/trading/` will be extracted next (backups, failover, planner, indicators, etc.).
 
 ## Design Direction
 
@@ -46,9 +49,11 @@ More pure modules from the original `src/shared/trading/` will be extracted next
 
 ## Status
 
-- Repository created (private — change to public in Settings → Danger Zone if desired)
-- Core pure trading modules started
-- Next: extract remaining shared trading modules, then build the main process order host + HUD UI
+- Repository created
+- Core pure trading modules extracted (charges, risk, paper broker, market, order prep, open queue)
+- Next: remaining shared modules + main-process host + HUD UI
+
+**Note on visibility:** The connected GitHub tools do not support changing a repository from private to public. To make it public, go to GitHub → aamitojj/jivroxx → Settings → Danger Zone → Change repository visibility → Public.
 
 ---
 
