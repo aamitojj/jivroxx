@@ -50,6 +50,7 @@ ipcMain.handle('scalp:add', (_e, cfg) => host.addScalp(cfg));
 // AI
 ipcMain.handle('ai:providers', () => ai.listProviders());
 ipcMain.handle('ai:setProvider', (_e, p) => ai.setProvider(p));
+ipcMain.handle('ai:setKey', (_e, provider, key) => ai.setKey(provider, key));
 ipcMain.handle('ai:ask', (_e, prompt, opts) => ai.ask(prompt, opts));
 ipcMain.handle('ai:analyze', (_e, sym) => {
   const wl = host.getWatchlist().find(s => s.tradingsymbol === sym);
