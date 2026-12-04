@@ -43,7 +43,7 @@ ipcMain.handle('positions:get', () => host.getPositions());
 ipcMain.handle('orders:get', () => host.getOrders());
 ipcMain.handle('trades:get', () => host.getTrades());
 ipcMain.handle('chart:history', (_e, sym) => host.getHistory(sym));
-ipcMain.handle('order:place', (_e, order) => host.placeOrder(order));
+ipcMain.handle('order:place', async (_e, order) => host.placeOrder(order));
 ipcMain.handle('order:modify', (_e, id, patch) => host.modifyOrder(id, patch));
 ipcMain.handle('order:cancel', (_e, id) => host.cancelOrder(id));
 ipcMain.handle('order:cancelAll', () => host.cancelAll());
@@ -61,7 +61,7 @@ ipcMain.handle('kite:login', async () => {
   if (res.ok && res.url) shell.openExternal(res.url);
   return res;
 });
-ipcMain.handle('kite:setRequestToken', (_e, token) => host.kite.setRequestToken(token));
+ipcMain.handle('kite:setRequestToken', async (_e, token) => host.kiteSetRequestToken(token));
 
 // AI
 ipcMain.handle('ai:providers', () => ai.listProviders());
