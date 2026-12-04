@@ -39,7 +39,8 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 - **Orders blotter** with individual cancel, **Cancel All**, and **modify** (click order → change price/qty)
 - Live positions + day P&L
 - Watchlist (click to select)
-- Live canvas chart with **SMA 20 overlay**
+- Live canvas chart with **SMA 20 overlay** and **RSI label**
+- **Depth panel** (simulated 5-level bid/ask)
 - **Quick Scalp with full entry + exit**
   - Arms → places MARKET BUY
   - Sets target (entry + profit) and stop (entry − profit)
@@ -72,9 +73,9 @@ Order panel → KITE section → paste API key and secret → SAVE KEYS. Then sw
 
 ## Status
 
-- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite structure + orders blotter + SMA chart live
+- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite structure + orders blotter + SMA/RSI chart + depth live
 - PAPER remains the safe default
-- Next: full Kite OAuth login flow, real order placement, more indicators (RSI, Supertrend), auto-learning engine, auto-updates
+- Next: full Kite OAuth login flow, real order placement, more indicators (Supertrend, MACD), auto-learning engine, auto-updates
 
 ---
 
