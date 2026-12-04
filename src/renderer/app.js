@@ -37,6 +37,31 @@ function rsi(values, n = 14) {
   return l === 0 ? 100 : 100 - 100 / (1 + g / l);
 }
 
+function supertrend(prices, n = 10, mult = 3) {
+  if (prices.length < n) return [];
+  const atr = [];
+  for (let i = 0; i < prices.length; i++) {
+    if (i < n) { atr.push(null); continue; }
+    let sum = 0;
+    for (let j = i - n + 1; j <= i; j++) sum += Math.abs(prices[j] - prices[j - 1]);
+    atr.push(sum / n);
+  }
+  const line = Array(prices.length).fill(null);
+  let dir = 1, fu = null, fl = null;
+  for (let i = n; i < prices.length; i++) {
+    const hl2 = prices[i];
+    const bu = hl2 + mult * atr[i];
+    const bl = hl2 - mult * atr[i];
+    fu = fu == null || bu < fu || prices[i - 1] > fu ? bu : fu;
+    fl = fl == null || bl > fl || prices[i - 1] < fl ? bl : fl;
+    if (line[i - 1] == null) dir = prices[i] >= hl2 ? 1 : -1;
+    else if (dir === 1 && prices[i] < fl) dir = -1;
+    else if (dir === -1 && prices[i] > fu) dir = 1;
+    line[i] = dir === 1 ? fl : fu;
+  }
+  return line;
+}
+
 function drawChart(points) {
   if (!ctx || !points || points.length < 2) return;
   const w = canvas.width, h = canvas.height;
@@ -76,12 +101,29 @@ function drawChart(points) {
     ctx.stroke();
   }
 
+  if (prices.length >= 15) {
+    const st = supertrend(prices, 10, 3);
+    ctx.strokeStyle = '#6cf';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    let started = false;
+    st.forEach((v, i) => {
+      if (v == null) return;
+      const x = (i / (prices.length - 1)) * w;
+      const y = yOf(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
   ctx.fillStyle = '#888';
   ctx.font = '11px system-ui';
   ctx.fillText(max.toFixed(2), 4, 14);
   ctx.fillText(min.toFixed(2), 4, h - 6);
   ctx.fillStyle = '#4caf50';
-  ctx.fillText('SMA20', w - 52, 14);
+  ctx.fillText('SMA20', w - 90, 14);
+  ctx.fillStyle = '#6cf';
+  ctx.fillText('ST', w - 50, 14);
 
   const r = rsi(prices);
   const indEl = document.getElementById('indLabel');
