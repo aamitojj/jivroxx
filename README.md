@@ -44,8 +44,11 @@ jivroxx/
 - `src/shared/trading/depth.js` — Order-book depth analytics + flow tracker
 - `src/shared/trading/fmt.js` — Price & time formatting (INR grouping, IST)
 - `src/shared/trading/exitLegs.js` — Exit legs (SL/target) mapping helpers
+- `src/shared/trading/riskGuard.js` — Pre-trade risk checks (kill switch, limits, rate, hours)
+- `src/shared/trading/rateGate.js` — Order rate limiter (sliding window)
+- `src/shared/trading/preopen.js` — Pre-open analyser (IEP, gaps, ranking)
 
-More pure modules from the original `src/shared/trading/` will be extracted next (planner, etc.).
+More pure modules from the original `src/shared/trading/` will be extracted next.
 
 ## Design Direction
 
