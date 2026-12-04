@@ -32,18 +32,19 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 ### Working Now
 
-- Trading host with PaperBroker + RiskGuard + market status
-- Functional order ticket (BUY/SELL, MARKET/LIMIT)
+- Trading host with PaperBroker + **RiskGuard + Discipline Lock**
+- **Kill switch** (header button — KILL / RESUME)
+- Functional order ticket (BUY/SELL, MARKET/LIMIT) blocked by risk + discipline
 - Live positions + day P&L
 - Watchlist (click to select)
 - Live canvas chart with simulated price history
 - Quick Scalp that places real paper entry orders
-- **Multi-provider AI (Grok, Claude, OpenAI) — fully in-app**
-  - Paste API key in the AI panel → saved locally (no env vars)
+- Multi-provider AI (Grok, Claude, OpenAI) — fully in-app
+  - Paste API key in the AI panel → saved locally
   - ANALYZE current symbol
   - SCALP SUGGEST
   - Usable during trade
-- Status bar with mode, market, P&L, IST clock
+- Status bar with mode, market, P&L, kill/discipline state, IST clock
 - GitHub Actions builds Windows installer + portable .exe
 
 ### AI Setup
@@ -57,8 +58,8 @@ Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
 ## Status
 
-- Core trading + AI live (paper mode)
-- AI keys managed inside the app
+- Core trading + AI + Discipline + Kill switch live (paper mode)
+- Inspired by original Jiv Trade safety model
 - Next: full scalp exit logic, Kite live mode, auto-learning engine, auto-updates
 
 ---
