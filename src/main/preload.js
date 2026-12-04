@@ -11,8 +11,13 @@ contextBridge.exposeInMainWorld('jiv', {
   cancelOrder: (id) => ipcRenderer.invoke('order:cancel', id),
   kill: (reason) => ipcRenderer.invoke('trading:kill', reason),
   resume: () => ipcRenderer.invoke('trading:resume'),
+  setMode: (mode) => ipcRenderer.invoke('trading:setMode', mode),
   scalps: () => ipcRenderer.invoke('scalp:list'),
   addScalp: (cfg) => ipcRenderer.invoke('scalp:add', cfg),
+
+  kiteStatus: () => ipcRenderer.invoke('kite:status'),
+  setKiteKeys: (apiKey, apiSecret) => ipcRenderer.invoke('kite:setKeys', apiKey, apiSecret),
+  kiteLogin: () => ipcRenderer.invoke('kite:login'),
 
   aiProviders: () => ipcRenderer.invoke('ai:providers'),
   setAiProvider: (p) => ipcRenderer.invoke('ai:setProvider', p),
