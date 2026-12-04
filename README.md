@@ -2,59 +2,54 @@
 
 **Clean standalone Jiv Trade** — Terminator & Transformers inspired trading + analysis desktop app.
 
-No browser shell. No visa/ITR/Tor clutter. Only trading, analysis, advanced AI bot, auto-learning, and auto-updates.
+No browser shell. Only trading, analysis, advanced AI bot, auto-learning, and auto-updates.
 
 ## Goals
 
-- Extract and clean the Jiv Trade features from the original Jiv Browser
-- Terminator / Transformers aesthetic (angular HUD, red-on-black, 3D-style icons)
-- Sorted, clean AI connector interface (multi-provider fallback, local + cloud)
-- Advanced trading BOT (Quick Scalp, backups, paper/live modes, risk controls)
+- All core Jiv Trade features, cleaned and improved
+- Terminator / Transformers aesthetic (angular HUD, red-on-black)
+- Sorted AI connector interface
+- Advanced trading BOT (Quick Scalp, backups, paper/live, risk)
 - Chart / volume / trade auto-learning
 - Auto-updates
-- Highly tested, reliable, and focused
+- Highly tested and focused
 
 ## Architecture
 
 ```
 jivroxx/
 ├── src/
-│   ├── main/          # Electron main process
-│   ├── renderer/      # HUD UI (Terminator / Transformers style)
-│   └── shared/        # Pure trading logic
-│       └── trading/    # Core modules
-├── assets/
-├── tests/
+│   ├── main/          # Electron main + trading host
+│   ├── renderer/      # Functional HUD UI
+│   └── shared/trading/ # Pure modules
+├── .github/workflows/ # Windows .exe build
 └── package.json
 ```
 
-### Core Modules (extracted)
+### Core Modules
 
-- charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue
-- backups, failover, indicators, pulse, depth, fmt, exitLegs
-- riskGuard, rateGate, preopen, journal, options, sim
+charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, backups, failover, indicators, pulse, depth, fmt, exitLegs, riskGuard, rateGate, preopen, journal, options, sim
 
-### App Scaffold (live)
+### Working Now
 
-- `src/main/index.js` + `preload.js` — Electron main process
-- `src/renderer/index.html` + `styles.css` + `app.js` — Terminator/Transformers HUD
-  - Angular clipped panels, red-on-black theme
-  - Watchlist, chart, order ticket, positions, AI connector panels
+- Trading host with PaperBroker + RiskGuard + market status
+- Functional order ticket (BUY/SELL, MARKET/LIMIT)
+- Live positions + day P&L
+- Watchlist (click to select)
+- Status bar with mode, market, P&L, IST clock
+- GitHub Actions builds Windows installer + portable .exe
 
-## Design Direction
+## Design
 
-- Red HUD theme (Orbitron / Rajdhani / mono fonts)
-- Angular clipped panels, high contrast
-- 3D / metallic icon style (Terminator / Transformers vibe)
-- Clean, non-floating UI — one primary trade surface
+- Red HUD theme, high contrast, angular panels
+- Clean single trade surface
 
 ## Status
 
-- Repository private
-- Pure trading modules extracted
-- Electron + HUD UI scaffold running (`npm start`)
-- Next: wire trading engine (paper broker + risk), charts, AI connector, and auto-learning
+- Core trading engine live (paper mode)
+- UI functional for orders and positions
+- Next: real charts, Quick Scalp bot, AI connector, Kite live mode, auto-learning
 
 ---
 
-Original source: private `jivbrowser` repository (Jiv Trade modules).
+Source modules from private `jivbrowser` (Jiv Trade).
