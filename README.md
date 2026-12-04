@@ -19,7 +19,7 @@ No browser shell. Only trading, analysis, advanced AI bot, auto-learning, and au
 ```
 jivroxx/
 ├── src/
-│   ├── main/          # Electron main + trading host
+│   ├── main/          # Electron main + trading host + AI connector
 │   ├── renderer/      # Functional HUD UI
 │   └── shared/trading/ # Pure modules
 ├── .github/workflows/ # Windows .exe build
@@ -37,10 +37,20 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 - Live positions + day P&L
 - Watchlist (click to select)
 - Live canvas chart with simulated price history
-- **Quick Scalp that places real paper entry orders**
-- **AI Connector panel** (providers + auto-learning status)
+- Quick Scalp that places real paper entry orders
+- **Multi-provider AI connector (Grok, Claude, OpenAI)** usable during trade
+  - ANALYZE current symbol
+  - SCALP SUGGEST (profit / stop)
+  - Free-form ask
 - Status bar with mode, market, P&L, IST clock
 - GitHub Actions builds Windows installer + portable .exe
+
+### AI Setup
+
+Set environment variables before launch:
+- `XAI_API_KEY` for Grok
+- `ANTHROPIC_API_KEY` for Claude
+- `OPENAI_API_KEY` for OpenAI
 
 ## Design
 
@@ -49,8 +59,8 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 ## Status
 
-- Core trading engine live (paper mode)
-- Chart, Quick Scalp (places orders), and AI panel added
+- Core trading + AI live (paper mode)
+- AI usable during trade for analysis and suggestions
 - Next: full scalp exit logic, Kite live mode, auto-learning engine, auto-updates
 
 ---
