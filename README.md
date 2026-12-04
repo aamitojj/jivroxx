@@ -34,24 +34,24 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 - Trading host with PaperBroker + **RiskGuard + Discipline Lock**
 - **Kill switch** (header button — KILL / RESUME)
-- **PAPER / LIVE mode switch** (LIVE requires saved Kite keys)
+- **PAPER / LIVE mode switch** (LIVE requires Kite session)
 - Functional order ticket (BUY/SELL, **MARKET / LIMIT / SL / SL-M**) blocked by risk + discipline
 - **Orders blotter** with individual cancel, **Cancel All**, and **modify** (click order → change price/qty)
 - Live positions + day P&L
 - Watchlist (click to select)
-- Live canvas chart with **SMA 20 overlay** and **RSI label**
+- Live canvas chart with **SMA 20**, **Supertrend**, and **RSI** label
 - **Depth panel** (simulated 5-level bid/ask)
 - **Quick Scalp with full entry + exit**
   - Arms → places MARKET BUY
   - Sets target (entry + profit) and stop (entry − profit)
   - Auto-exits at target or stop with MARKET SELL
   - Tracks net P&L per scalp
-- **Kite Connect structure**
+- **Kite Connect — full login + live orders**
   - Save API key + secret in-app
   - **CONNECT / LOGIN** opens the Kite login URL
-  - Paste **request_token** from the redirect → SET TOKEN
+  - Paste **request_token** → **SET TOKEN** (exchanges for real access_token via checksum)
+  - Live mode routes orders to `https://api.kite.trade/orders/regular`
   - Status display
-  - Mode blocks LIVE until keys exist
 - Multi-provider AI (Grok, Claude, OpenAI) — fully in-app
   - Paste API key in the AI panel → saved locally
   - ANALYZE current symbol
@@ -64,13 +64,15 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 
 Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
-### Kite Setup
+### Kite Setup (live trading)
 
 1. Order panel → KITE → paste API key and secret → **SAVE KEYS**
 2. Click **CONNECT / LOGIN** (opens Kite in browser)
 3. After login, copy the `request_token` from the redirect URL
-4. Paste it → **SET TOKEN**
+4. Paste it → **SET TOKEN** (exchanges for access token)
 5. Switch the header dropdown to **LIVE**
+
+Orders placed while in LIVE mode are sent to Zerodha.
 
 ## Design
 
@@ -79,9 +81,9 @@ Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
 ## Status
 
-- Core trading + AI + Discipline + Kill switch + full Quick Scalp + Kite login structure + orders blotter + SMA/RSI chart + depth live
+- Core trading + AI + Discipline + Kill switch + full Quick Scalp + **real Kite login + live order placement** + SMA/Supertrend/RSI chart + depth live
 - PAPER remains the safe default
-- Next: complete Kite token exchange (checksum + access_token), real live order placement, Supertrend/MACD, auto-updates
+- Remaining: live order modify/cancel, auto-updates, more auto-learning
 
 ---
 
