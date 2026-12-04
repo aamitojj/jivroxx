@@ -12,6 +12,10 @@
       <div class="logo">JIVROXX <span class="tag">TRADE</span></div>
       <div class="status" id="status">PAPER · --</div>
       <div class="pnl" id="pnl">P&L ₹0.00</div>
+      <select id="modeSelect" style="background:#000;color:#ccc;border:1px solid #333;padding:4px 8px;font-size:12px">
+        <option value="paper">PAPER</option>
+        <option value="live">LIVE</option>
+      </select>
       <button id="killBtn" class="kill-btn">KILL</button>
       <div class="clock" id="clock">--:--:--</div>
     </header>
@@ -44,6 +48,14 @@
             <button class="sell" id="sellBtn">SELL</button>
           </div>
           <div id="orderMsg" class="msg"></div>
+        </div>
+
+        <h2 style="margin-top:12px">KITE</h2>
+        <div class="form" style="font-size:12px">
+          <label>API Key <input id="kiteKey" placeholder="from developers.kite.trade" /></label>
+          <label>API Secret <input id="kiteSecret" type="password" placeholder="secret" /></label>
+          <button id="saveKite" style="width:100%;padding:6px;background:#222;color:#ccc;border:none;font-size:11px;cursor:pointer;margin-top:4px">SAVE KEYS</button>
+          <div id="kiteStatus" style="margin-top:6px;font-size:11px;color:#888"></div>
         </div>
       </section>
 
