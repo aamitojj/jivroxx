@@ -122,7 +122,7 @@ class TradingHost {
 
   setMode(mode) {
     if (mode === 'live' && !this.kite.isReadyForLive()) {
-      return { ok: false, error: 'Save Kite API key and secret first' };
+      return { ok: false, error: 'Connect to Kite first (save keys + set request token)' };
     }
     this.mode = mode === 'live' ? 'live' : 'paper';
     return { ok: true, mode: this.mode };
@@ -159,9 +159,45 @@ class TradingHost {
     return this.history.get(key) || [];
   }
 
+  async placeLiveOrder(order) {
+    const headers = this.kite.getAuthHeaders();
+    if (!headers) return { ok: false, reason: 'Not connected to Kite' };
+    try {
+      const body = new URLSearchParams({
+        exchange: order.exchange,
+        tradingsymbol: order.tradingsymbol,
+        transaction_type: order.transaction_type,
+        quantity: String(order.quantity),
+        order_type: order.order_type,
+        product: order.product || 'MIS',
+        validity: order.validity || 'DAY',
+      });
+      if (order.price) body.set('price', String(order.price));
+      if (order.trigger_price) body.set('trigger_price', String(order.trigger_price));
+      if (order.tag) body.set('tag', order.tag);
+
+      const res = await fetch('https://api.kite.trade/orders/regular', {
+        method: 'POST',
+        headers,
+        body,
+      });
+      const data = await res.json();
+      if (data.status !== 'success') {
+        return { ok: false, reason: data.message || 'Kite order failed' };
+      }
+      return { ok: true, order_id: data.data?.order_id, mode: 'live' };
+    } catch (e) {
+      return { ok: false, reason: e.message || 'Network error' };
+    }
+  }
+
   placeOrder(order) {
-    if (this.mode === 'live' && !this.kite.isReadyForLive()) {
-      return { ok: false, reason: 'Live mode requires Kite connection' };
+    if (this.mode === 'live') {
+      if (!this.kite.hasSession()) {
+        return { ok: false, reason: 'Kite session expired or not connected' };
+      }
+      // Live path is async; return a promise-like marker for the UI
+      return this.placeLiveOrder(order);
     }
     const isExit = order.tag && String(order.tag).includes('-exit');
     if (!isExit) {
@@ -174,19 +210,21 @@ class TradingHost {
     const res = this.broker.place(order);
     this.risk.record(order);
     if (!isExit) this.discipline.onEntry();
-    return { ok: true, ...res, mode: this.mode };
+    return { ok: true, ...res, mode: 'paper' };
   }
 
   modifyOrder(id, patch) {
-    const res = this.broker.modify(id, patch);
-    return res;
+    if (this.mode === 'live') return { ok: false, reason: 'Modify not yet wired for live' };
+    return this.broker.modify(id, patch);
   }
 
   cancelOrder(id) {
+    if (this.mode === 'live') return { ok: false, reason: 'Cancel not yet wired for live' };
     return { ok: this.broker.cancel(id) };
   }
 
   cancelAll() {
+    if (this.mode === 'live') return { ok: false, reason: 'Cancel all not yet wired for live' };
     const open = this.broker.openOrders();
     let n = 0;
     for (const o of open) if (this.broker.cancel(o.order_id)) n++;
@@ -223,6 +261,7 @@ class TradingHost {
   kiteStatus() { return this.kite.status(); }
   setKiteKeys(apiKey, apiSecret) { return this.kite.setKeys(apiKey, apiSecret); }
   async kiteLogin() { return this.kite.login(); }
+  async kiteSetRequestToken(token) { return this.kite.setRequestToken(token); }
 }
 
 module.exports = { TradingHost };
