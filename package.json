@@ -4,13 +4,50 @@
   "description": "JivRoxx – Clean standalone Jiv Trade: high-performance trading engine with Terminator/Transformers inspired UI",
   "main": "src/main/index.js",
   "private": true,
+  "author": "aamitojj",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/**/*.test.js",
-    "lint": "eslint src"
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "test": "node --test tests/**/*.test.js"
   },
   "devDependencies": {
-    "electron": "^45.0.0"
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "build": {
+    "appId": "com.jivroxx.app",
+    "productName": "JivRoxx",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
 }
