@@ -15,6 +15,17 @@ function rupee(n) {
   return (n < 0 ? '−₹' : '₹') + s;
 }
 
+function sma(values, n) {
+  const out = Array(values.length).fill(null);
+  let s = 0;
+  for (let i = 0; i < values.length; i++) {
+    s += values[i];
+    if (i >= n) s -= values[i - n];
+    if (i >= n - 1) out[i] = s / n;
+  }
+  return out;
+}
+
 function drawChart(points) {
   if (!ctx || !points || points.length < 2) return;
   const w = canvas.width, h = canvas.height;
@@ -24,19 +35,44 @@ function drawChart(points) {
   const prices = points.map(p => p.p);
   const min = Math.min(...prices), max = Math.max(...prices);
   const range = max - min || 1;
+
+  function yOf(p) {
+    return h - ((p - min) / range) * (h - 24) - 12;
+  }
+
+  // Price
   ctx.strokeStyle = '#ff2a2a';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   points.forEach((pt, i) => {
     const x = (i / (points.length - 1)) * w;
-    const y = h - ((pt.p - min) / range) * (h - 20) - 10;
+    const y = yOf(pt.p);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
+
+  // SMA 20
+  if (prices.length >= 20) {
+    const sma20 = sma(prices, 20);
+    ctx.strokeStyle = '#4caf50';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    let started = false;
+    sma20.forEach((v, i) => {
+      if (v == null) return;
+      const x = (i / (prices.length - 1)) * w;
+      const y = yOf(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
   ctx.fillStyle = '#888';
   ctx.font = '11px system-ui';
-  ctx.fillText(rupee(max), 4, 14);
-  ctx.fillText(rupee(min), 4, h - 6);
+  ctx.fillText(max.toFixed(2), 4, 14);
+  ctx.fillText(min.toFixed(2), 4, h - 6);
+  ctx.fillStyle = '#4caf50';
+  ctx.fillText('SMA20', w - 52, 14);
 }
 
 function setAiReply(text) {
@@ -97,8 +133,11 @@ async function refresh() {
       const open = orders.filter(o => o.status === 'OPEN' || o.status === 'TRIGGER PENDING');
       if (!open.length) ordEl.innerHTML = '<div class="placeholder">No open orders</div>';
       else ordEl.innerHTML = open.map(o =>
-        `<div class="row">${o.tradingsymbol} ${o.transaction_type} ${o.quantity} ${o.order_type}<span><button class="cancel" data-id="${o.order_id}">X</button> ${o.status}</span></div>`
+        `<div class="row" data-id="${o.order_id}">${o.tradingsymbol} ${o.transaction_type} ${o.quantity} ${o.order_type}<span><button class="cancel" data-id="${o.order_id}">X</button> ${o.status}</span></div>`
       ).join('');
+      ordEl.querySelectorAll('.row').forEach(row => {
+        row.onclick = () => modifyPrompt(row.dataset.id);
+      });
       ordEl.querySelectorAll('.cancel').forEach(btn => {
         btn.onclick = async (e) => {
           e.stopPropagation();
@@ -126,6 +165,18 @@ function selectSymbol(sym) {
   document.getElementById('sym').value = sym;
   document.getElementById('chartSym').textContent = sym;
   document.getElementById('scSym').value = sym;
+}
+
+async function modifyPrompt(id) {
+  const price = prompt('New price (leave blank to skip):');
+  const qty = prompt('New quantity (leave blank to skip):');
+  const patch = {};
+  if (price && Number(price) > 0) patch.price = Number(price);
+  if (qty && Number(qty) > 0) patch.quantity = Number(qty);
+  if (Object.keys(patch).length) {
+    await window.jiv.modifyOrder(id, patch);
+    refresh();
+  }
 }
 
 async function place(side) {
