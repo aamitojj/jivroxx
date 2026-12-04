@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('jiv', {
   history: (sym) => ipcRenderer.invoke('chart:history', sym),
   placeOrder: (order) => ipcRenderer.invoke('order:place', order),
   cancelOrder: (id) => ipcRenderer.invoke('order:cancel', id),
+  kill: (reason) => ipcRenderer.invoke('trading:kill', reason),
+  resume: () => ipcRenderer.invoke('trading:resume'),
   scalps: () => ipcRenderer.invoke('scalp:list'),
   addScalp: (cfg) => ipcRenderer.invoke('scalp:add', cfg),
 
