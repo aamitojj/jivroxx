@@ -120,6 +120,15 @@ async function armScalp() {
   refresh();
 }
 
+async function saveKey() {
+  const provider = document.getElementById('aiProvider').value;
+  const key = document.getElementById('aiKey').value.trim();
+  if (!key) { setAiReply('Enter a key first'); return; }
+  await window.jiv.setAiKey(provider, key);
+  document.getElementById('aiKey').value = '';
+  setAiReply(`${provider} key saved locally`);
+}
+
 async function onAiAnalyze() {
   setAiReply('Analyzing…');
   const provider = document.getElementById('aiProvider').value;
@@ -144,6 +153,7 @@ function init() {
   document.getElementById('buyBtn').onclick = () => place('BUY');
   document.getElementById('sellBtn').onclick = () => place('SELL');
   document.getElementById('armScalp').onclick = armScalp;
+  document.getElementById('saveKey').onclick = saveKey;
   document.getElementById('aiAnalyze').onclick = onAiAnalyze;
   document.getElementById('aiSuggest').onclick = onAiSuggest;
   if (canvas) {
