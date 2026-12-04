@@ -38,7 +38,11 @@ charges, kiteConnect, paperBroker, discipline, market, orderPrep, openQueue, bac
 - Live positions + day P&L
 - Watchlist (click to select)
 - Live canvas chart with simulated price history
-- Quick Scalp that places real paper entry orders
+- **Quick Scalp with full entry + exit**
+  - Arms → places MARKET BUY
+  - Sets target (entry + profit) and stop (entry − profit)
+  - Auto-exits at target or stop with MARKET SELL
+  - Tracks net P&L per scalp
 - Multi-provider AI (Grok, Claude, OpenAI) — fully in-app
   - Paste API key in the AI panel → saved locally
   - ANALYZE current symbol
@@ -58,9 +62,9 @@ Open the app → AI panel → paste key for Grok / Claude / OpenAI → SAVE KEY.
 
 ## Status
 
-- Core trading + AI + Discipline + Kill switch live (paper mode)
+- Core trading + AI + Discipline + Kill switch + full Quick Scalp live (paper mode)
 - Inspired by original Jiv Trade safety model
-- Next: full scalp exit logic, Kite live mode, auto-learning engine, auto-updates
+- Next: Kite live mode, auto-learning engine, auto-updates
 
 ---
 
